@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.z32.dash.core.Channel
+import com.z32.dash.core.Tune
 import com.z32.dash.data.DashRepository
 import kotlinx.coroutines.delay
 
@@ -121,8 +122,14 @@ private fun CenterStack(s: Snapshot, u: Dp, gearSize: Dp, showRpm: Boolean, modi
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        Label("GEAR", u * 3.4f, color = Palette.Label)
         Label(gearText(s), gearSize, align = TextAlign.Center)
-        if (showRpm) Label(s.text(Channel.RPM), u * 8f, align = TextAlign.Center)
+        if (showRpm) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Label(s.text(Channel.RPM), u * 8f)
+                Label(" RPM", u * 3.6f, color = Palette.Label, modifier = Modifier.padding(bottom = u * 1.2f))
+            }
+        }
         Row(verticalAlignment = Alignment.Bottom) {
             Label(s.text(Channel.SPEED_MPH), u * 12f)
             Label(" MPH", u * 3.6f, color = Palette.Label, modifier = Modifier.padding(bottom = u * 2f))
@@ -136,9 +143,12 @@ private fun MainLayout(s: Snapshot, u: Dp) {
         TileColumn(listOf(Channel.AFR1, Channel.OIL_PSI, Channel.FUEL_PSI, Channel.IAT_F), s, u, Modifier.weight(1f))
         Box(Modifier.weight(1.5f).fillMaxHeight().padding(u * 2f), contentAlignment = Alignment.Center) {
             BoostArc(s, Modifier.fillMaxSize())
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Label("BOOST PSI", u * 3.4f, color = Palette.Label)
-                CenterStack(s, u, gearSize = u * 20f, showRpm = true)
+            CenterStack(s, u, gearSize = u * 20f, showRpm = true)
+            // The overboost cut the car is run up to, in the gap at the bottom of the arc.
+            Row(Modifier.align(Alignment.BottomCenter), verticalAlignment = Alignment.Bottom) {
+                Label("TARGET ", u * 3.4f, color = Palette.Label, modifier = Modifier.padding(bottom = u * 0.7f))
+                Label(formatValue(Tune.OVERBOOST_PSI, 1), u * 6f)
+                Label(" PSI", u * 3.4f, color = Palette.Label, modifier = Modifier.padding(bottom = u * 0.7f))
             }
         }
         TileColumn(listOf(Channel.BOOST_PSI, Channel.COOLANT_F, Channel.ETHANOL, Channel.BATTERY), s, u, Modifier.weight(1f))

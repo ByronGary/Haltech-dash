@@ -102,9 +102,22 @@ Verified on 26 Dec 2026 (WSL, command line, no Android Studio):
   memory not growing. Android shows a one-time "Viewing full screen" hint on first launch;
   tap GOT IT.
 
-NOT verified (needs the head unit and adapter):
-- The real USB path: device discovery, the permission prompt, CH340 driver open, and
-  throughput on the Atoto's ARM CPU.
+On the car (27 Dec 2026, Byron's photo): the app reads LIVE through the real adapter on the
+Atoto while driving (2,269 rpm, 44 mph, 61 % ethanol). So USB discovery, permission, the
+CH340 driver and the setup command work. Two problems seen there, both changed afterwards
+and NOT yet re-checked on the head unit:
+- The Atoto keeps its top bar (back/home/recents, clock) and it covered the first row. The
+  window is no longer edge to edge, so content lays out below any bar that stays; the theme
+  sets `windowFullscreen` and the bars are re-hidden on every focus gain.
+- The unlabeled rpm number on MAIN was confusing. MAIN's centre now labels GEAR and RPM,
+  and the boost readout sits in the gap at the bottom of the arc.
+
+Boost limit: boost control is off, the overboost cut (239 kPa) is used as the target and
+tracked by MAP. `core/Tune.java` holds it; the BOOST arc and tile go red above 20.0 psi and
+the MAP tile above 239 kPa. There is no separate warning level.
+
+Still NOT verified:
+- Throughput at full bus rate on the Atoto's ARM CPU (no frame counter on screen yet).
 - Whether the adapter keeps its configuration or needs the setup command after each
   power-up, and how Atoto's own sleep handling treats the app.
 
@@ -115,6 +128,8 @@ Build setup:
 - Toolchain on Byron's WSL machine is not on PATH: JDK 17 in `~/.jdks/jdk-17*`, Android SDK
   in `~/Android/Sdk` (`local.properties` points at it). Build with
   `JAVA_HOME=$(ls -d ~/.jdks/jdk-17*) ./gradlew assembleDebug testDebugUnitTest`.
+- Browser demo: with the emulator running, `tools/emulator/view.py` serves its screen at
+  http://localhost:8765 and turns clicks into taps (about 2 frames/s).
 - Emulator: `/dev/kvm` needs the `kvm` group, so it runs in Docker: `tools/emulator/run.sh`
   (AVD "atoto": system-images;android-29;default;x86_64, config.ini set to 1024x600, 160).
 - The capture's ethanol reading flickers between 16 and 17 %.

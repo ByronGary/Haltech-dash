@@ -138,7 +138,7 @@ fun RpmBar(s: Snapshot, u: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** 270-degree boost arc, -15 to +30 psi, with a tick every 5 psi. */
+/** 270-degree boost arc, -15 to +30 psi, with a tick every 5 psi. Red from the overboost cut up. */
 @Composable
 fun BoostArc(s: Snapshot, modifier: Modifier = Modifier) {
     val c = Channel.BOOST_PSI

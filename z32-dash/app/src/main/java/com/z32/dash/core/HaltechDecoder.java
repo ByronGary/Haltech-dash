@@ -6,8 +6,8 @@ package com.z32.dash.core;
  * temperatures as 0.1 K. Offsets and scales match haltech_v3_can_z32.xml.
  */
 public final class HaltechDecoder {
-    private static final double KPA_TO_PSI = 0.145038;
-    private static final double ATMOSPHERE_KPA = 101.3;
+    private static final double KPA_TO_PSI = Tune.KPA_TO_PSI;
+    private static final double ATMOSPHERE_KPA = Tune.ATMOSPHERE_KPA;
     private static final double STOICH_GASOLINE = 14.7;
 
     private HaltechDecoder() {}

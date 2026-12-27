@@ -6,8 +6,8 @@ package com.z32.dash.core;
  */
 public enum Channel {
     RPM("RPM", "", 0, 8000, 0, Double.NaN, 7000),
-    MAP_KPA("MAP", "KPA", 0, 250, 0, Double.NaN, Double.NaN),
-    BOOST_PSI("BOOST", "PSI", -15, 30, 1, Double.NaN, 18),
+    MAP_KPA("MAP", "KPA", 0, 250, 0, Double.NaN, Tune.OVERBOOST_KPA),
+    BOOST_PSI("BOOST", "PSI", -15, 30, 1, Double.NaN, Tune.OVERBOOST_PSI),
     TPS("THROTTLE", "%", 0, 100, 0, Double.NaN, Double.NaN),
     FUEL_PSI("FUEL PRESS", "PSI", 0, 80, 0, Double.NaN, Double.NaN),
     FUEL_DIFF_PSI("FUEL DIFF", "PSI", 0, 60, 0, 35, Double.NaN),

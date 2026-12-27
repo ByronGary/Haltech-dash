@@ -7,6 +7,8 @@ set -e
 cd "$(dirname "$0")"
 docker build -q -t z32-emu .
 docker rm -f z32emu >/dev/null 2>&1 || true
+# A forced stop leaves lock files that make the emulator refuse to start.
+rm -rf "$HOME"/.android/avd/atoto.avd/*.lock
 docker run -d --name z32emu --device /dev/kvm \
   --user "$(id -u):$(id -g)" --group-add "$(stat -c %g /dev/kvm)" \
   -e HOME="$HOME" -e ANDROID_HOME="$HOME/Android/Sdk" -e ANDROID_AVD_HOME="$HOME/.android/avd" \
