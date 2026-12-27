@@ -1,5 +1,8 @@
 package com.z32.dash.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -44,6 +47,22 @@ class LayoutScreenshotTest {
     @Test
     @Config(qualifiers = "w1280dp-h720dp-land-mdpi")
     fun layoutsAt1280x720() = run("1280x720")
+
+    @Test
+    @Config(qualifiers = "w1024dp-h600dp-land-mdpi")
+    fun fuelWarningAt1024x600() = warning("1024x600")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h720dp-land-mdpi")
+    fun fuelWarningAt1280x720() = warning("1280x720")
+
+    private fun warning(size: String) {
+        compose.setContent {
+            BoxWithConstraints(Modifier.fillMaxSize()) { FuelWarning(28.0, maxHeight / 100f, onDismiss = {}) }
+        }
+        compose.onNodeWithText("FUEL PRESSURE LOW").assertExists()
+        compose.onRoot().captureRoboImage("build/outputs/screenshots/${size}_fuel_warning.png")
+    }
 
     private fun value(c: Channel): Double {
         val v = DoubleArray(Channel.COUNT)

@@ -17,12 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.z32.dash.core.Channel
+import com.z32.dash.core.FuelAlarm
 import com.z32.dash.core.Tune
 import com.z32.dash.data.DashRepository
 import kotlinx.coroutines.delay
@@ -34,7 +36,7 @@ private const val REFRESH_MS = 33L
 private val TABS = listOf("MAIN", "RACE", "GAUGES")
 
 @Composable
-private fun rememberSnapshot(): State<Snapshot> {
+private fun rememberSnapshot(alarm: FuelAlarm): State<Snapshot> {
     val empty = Snapshot(DoubleArray(Channel.COUNT), BooleanArray(Channel.COUNT), "STARTING")
     return produceState(initialValue = empty) {
         val values = DoubleArray(Channel.COUNT)
@@ -42,11 +44,14 @@ private fun rememberSnapshot(): State<Snapshot> {
         while (true) {
             DashRepository.state.snapshot(values, updated)
             val now = SystemClock.elapsedRealtime()
-            value = Snapshot(
-                values.copyOf(),
-                BooleanArray(Channel.COUNT) { updated[it] != 0L && now - updated[it] < STALE_AFTER_MS },
-                DashRepository.status,
+            val fresh = BooleanArray(Channel.COUNT) { updated[it] != 0L && now - updated[it] < STALE_AFTER_MS }
+            val alarmShowing = alarm.update(
+                now,
+                fresh[Channel.FUEL_DIFF_PSI.ordinal] && fresh[Channel.BOOST_PSI.ordinal],
+                values[Channel.FUEL_DIFF_PSI.ordinal],
+                values[Channel.BOOST_PSI.ordinal],
             )
+            value = Snapshot(values.copyOf(), fresh, DashRepository.status, alarmShowing, alarm.minPsi())
             delay(REFRESH_MS)
         }
     }
@@ -54,7 +59,8 @@ private fun rememberSnapshot(): State<Snapshot> {
 
 @Composable
 fun DashApp() {
-    val snapshot = rememberSnapshot()
+    val alarm = remember { FuelAlarm() }
+    val snapshot = rememberSnapshot(alarm)
     val tab = rememberSaveable { mutableStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Background)) {
         val u: Dp = maxHeight / 100f // 1 % of screen height; every size below is a multiple of it
@@ -69,6 +75,8 @@ fun DashApp() {
             }
             TabBar(selected = tab.value, status = s.status, u = u, onSelect = { tab.value = it })
         }
+        // Over every tab, including the tab bar.
+        if (s.fuelAlarm) FuelWarning(s.fuelAlarmMinPsi, u, onDismiss = { alarm.acknowledge() })
     }
 }
 

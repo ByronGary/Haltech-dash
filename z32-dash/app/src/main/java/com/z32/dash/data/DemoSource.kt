@@ -39,7 +39,10 @@ class DemoSource : CanSource {
                     send(sink, 0x3E0, d, 3632.0, 3132.0, 0.0, 0.0)          // 194 F coolant, 104 F intake
                     send(sink, 0x3E1, d, 0.0, 0.0, 100.0, 0.0)              // 10 % ethanol
                     send(sink, 0x3E9, d, 0.0, 0.0, (if (pulling) 0.8 else 1.0) * 1000, 0.0)
-                    send(sink, 0x471, d, 3110.0, 0.0, 0.0, 0.0)             // 45 psi differential
+                    // 45 psi differential, falling to 28 psi late in the 4th gear pull so the
+                    // full-screen fuel warning can be seen without the car.
+                    val starving = pulling && gear == 4 && f > 0.6
+                    send(sink, 0x471, d, if (starving) 1930.0 else 3110.0, 0.0, 0.0, 0.0)
                     d.fill(0)
                     d[7] = gear.toByte()
                     sink.onFrame(0x470, d, 8)

@@ -10,7 +10,7 @@ public enum Channel {
     BOOST_PSI("BOOST", "PSI", -15, 30, 1, Double.NaN, Tune.OVERBOOST_PSI),
     TPS("THROTTLE", "%", 0, 100, 0, Double.NaN, Double.NaN),
     FUEL_PSI("FUEL PRESS", "PSI", 0, 80, 0, Double.NaN, Double.NaN),
-    FUEL_DIFF_PSI("FUEL DIFF", "PSI", 0, 60, 0, 35, Double.NaN),
+    FUEL_DIFF_PSI("FUEL DIFF", "PSI", 0, 60, 0, Tune.FUEL_DIFF_WARN_PSI, Double.NaN),
     OIL_PSI("OIL PRESS", "PSI", 0, 100, 0, 10, Double.NaN),
     INJ_DUTY("INJ DUTY", "%", 0, 100, 0, Double.NaN, 85),
     TIMING("TIMING", "DEG", -10, 50, 1, Double.NaN, Double.NaN),

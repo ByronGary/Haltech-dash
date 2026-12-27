@@ -116,6 +116,13 @@ Boost limit: boost control is off, the overboost cut (239 kPa) is used as the ta
 tracked by MAP. `core/Tune.java` holds it; the BOOST arc and tile go red above 20.0 psi and
 the MAP tile above 239 kPa. There is no separate warning level.
 
+Fuel warning (27 Dec 2026): a full-screen red FUEL PRESSURE LOW shows over every tab when
+fuel differential is below 35 psi at 0 psi boost or more for 150 ms (`core/FuelAlarm.java`,
+levels in `core/Tune.java`). Decel drops do not trigger it. It holds 3 s after recovery,
+shows the lowest value seen, and a tap hides it until that event ends. DEMO DATA drops the
+differential to 28 psi late in the 4th gear pull so it can be seen. Checked by unit tests,
+a rendered screenshot and on the emulator; not yet seen on the head unit.
+
 Still NOT verified:
 - Throughput at full bus rate on the Atoto's ARM CPU (no frame counter on screen yet).
 - Whether the adapter keeps its configuration or needs the setup command after each
@@ -171,8 +178,11 @@ Findings from the 15 Nov 2026 drive log (NSP logs 1821 to 1824, 9-10 % ethanol),
 what the dash should warn about:
 - Fuel rail pressure drops from about 34 psi to 2-3 psi on every decel cut (41 times in
   15 min), matching the pump-off reading. Battery voltage steps at the same instants, so the
-  pump looks like it is switching off. ECU-commanded or wiring is unknown; the log had no
-  pump output channel. The app's FUEL DIFF tile (warns below 35 psi) will go red on decel
+  pump looks like it is switching off. Cause, per Byron (27 Dec 2026): the connector at the
+  fuel pump hat for the PRIMARY pump keeps working loose and that pump stops, consistently.
+  The aux pump (NSP: Aux Pump 1, Load & RPM trigger, 2000 rpm / load 7.0 in the Feb 2026
+  map) then drops out on decel and nothing is pumping. His workaround is running the aux
+  pump full time until the connector is fixed, so the car may be on one pump under boost. The app's FUEL DIFF tile (warns below 35 psi) will go red on decel
   until this is fixed.
 - Only decel fuel cuts occurred (33). No limiter, protection or overboost cuts.
 - Bank 1 reads lean at low exhaust flow (lambda 1.31 vs 0.93 on closed throttle; +7.6 %

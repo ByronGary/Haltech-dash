@@ -15,4 +15,10 @@ public final class Tune {
 
     /** The same limit as gauge psi (20.0). */
     public static final double OVERBOOST_PSI = (OVERBOOST_KPA - ATMOSPHERE_KPA) * KPA_TO_PSI;
+
+    /** Fuel differential (rail minus manifold) below this is a warning. Target is 43.5. */
+    public static final double FUEL_DIFF_WARN_PSI = 35.0;
+
+    /** The full-screen fuel warning only fires at or above this boost, so decel is ignored. */
+    public static final double FUEL_ALARM_MIN_BOOST_PSI = 0.0;
 }

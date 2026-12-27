@@ -1,14 +1,18 @@
 package com.z32.dash.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -41,7 +45,13 @@ object Palette {
 }
 
 /** One frame of decoded values for the UI. fresh[i] is false when a channel has gone quiet. */
-class Snapshot(val values: DoubleArray, val fresh: BooleanArray, val status: String) {
+class Snapshot(
+    val values: DoubleArray,
+    val fresh: BooleanArray,
+    val status: String,
+    val fuelAlarm: Boolean = false,
+    val fuelAlarmMinPsi: Double = Double.NaN,
+) {
     fun value(c: Channel): Double = values[c.ordinal]
     fun isFresh(c: Channel): Boolean = fresh[c.ordinal]
     fun text(c: Channel): String = if (isFresh(c)) formatValue(value(c), c.decimals) else "--"
@@ -172,5 +182,25 @@ fun BoostArc(s: Snapshot, modifier: Modifier = Modifier) {
             drawLine(Palette.Background, Offset(center.x + dx * inner, center.y + dy * inner),
                 Offset(center.x + dx * outer, center.y + dy * outer), strokeWidth = stroke * 0.07f)
         }
+    }
+}
+
+/**
+ * Full-screen warning shown over every layout while FuelAlarm is active. Shows the lowest
+ * differential seen in this event. Tap anywhere to hide it until the event is over.
+ */
+@Composable
+fun FuelWarning(minPsi: Double, u: Dp, onDismiss: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(Palette.Red).clickable(onClick = onDismiss),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Label("FUEL PRESSURE LOW", u * 11f)
+        Row(verticalAlignment = Alignment.Bottom) {
+            Label(if (minPsi.isNaN()) "--" else formatValue(minPsi, 0), u * 30f)
+            Label(" PSI DIFF", u * 6f, modifier = Modifier.padding(bottom = u * 5f))
+        }
+        Label("LOWEST SEEN IN BOOST - TAP TO DISMISS", u * 4.4f)
     }
 }
