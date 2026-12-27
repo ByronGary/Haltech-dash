@@ -112,9 +112,12 @@ and NOT yet re-checked on the head unit:
 - The unlabeled rpm number on MAIN was confusing. MAIN's centre now labels GEAR and RPM,
   and the boost readout sits in the gap at the bottom of the arc.
 
-Boost limit: boost control is off, the overboost cut (239 kPa) is used as the target and
-tracked by MAP. `core/Tune.java` holds it; the BOOST arc and tile go red above 20.0 psi and
-the MAP tile above 239 kPa. There is no separate warning level.
+Boost limit: boost control is off, the overboost cut is used as the target and tracked by
+MAP. The cut depends on the flex fuel sensor (Byron confirmed 27 Dec 2026). `core/Tune.java`
+holds the table read from the 15 Nov 2026 map: 20 psi up to 40 % ethanol, then 21, 22, 23
+at 50, 60, 70 % and 25 psi from 80 %, interpolated. The BOOST arc, BOOST tile, MAP tile and
+the TARGET number on MAIN all follow the live ethanol reading; with no ethanol reading they
+use 20 psi. Re-read the table from NSP if the tune changes.
 
 Fuel warning (27 Dec 2026): a full-screen red FUEL PRESSURE LOW shows over every tab when
 fuel differential is below 35 psi at 0 psi boost or more for 150 ms (`core/FuelAlarm.java`,

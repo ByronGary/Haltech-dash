@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import com.z32.dash.core.Channel
+import com.z32.dash.core.Tune
 import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.min
@@ -51,7 +52,16 @@ class Snapshot(
     val status: String,
     val fuelAlarm: Boolean = false,
     val fuelAlarmMinPsi: Double = Double.NaN,
+    /** Overboost cut for the current ethanol reading, gauge psi. */
+    val boostLimitPsi: Double = Tune.OVERBOOST_PSI,
 ) {
+    /** Like Channel.isWarn, but boost and MAP are judged against the ethanol-dependent cut. */
+    fun isWarn(c: Channel): Boolean = isFresh(c) && when (c) {
+        Channel.BOOST_PSI -> value(c) > boostLimitPsi
+        Channel.MAP_KPA -> value(c) > Tune.psiToKpaAbs(boostLimitPsi)
+        else -> c.isWarn(value(c))
+    }
+
     fun value(c: Channel): Double = values[c.ordinal]
     fun isFresh(c: Channel): Boolean = fresh[c.ordinal]
     fun text(c: Channel): String = if (isFresh(c)) formatValue(value(c), c.decimals) else "--"
@@ -91,7 +101,7 @@ fun Label(
 fun Tile(c: Channel, s: Snapshot, u: Dp, modifier: Modifier = Modifier) {
     val fresh = s.isFresh(c)
     val v = s.value(c)
-    val warn = fresh && c.isWarn(v)
+    val warn = s.isWarn(c)
     val fraction = if (fresh) ((v - c.min) / (c.max - c.min)).coerceIn(0.0, 1.0).toFloat() else 0f
     Column(
         modifier = modifier.padding(horizontal = u * 1.6f, vertical = u * 0.6f),
@@ -148,14 +158,14 @@ fun RpmBar(s: Snapshot, u: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** 270-degree boost arc, -15 to +30 psi, with a tick every 5 psi. Red from the overboost cut up. */
+/** 270-degree boost arc, -15 to +30 psi, with a tick every 5 psi. Red from the overboost cut for the current ethanol reading. */
 @Composable
 fun BoostArc(s: Snapshot, modifier: Modifier = Modifier) {
     val c = Channel.BOOST_PSI
     val fresh = s.isFresh(c)
     val v = s.value(c)
     val fraction = if (fresh) ((v - c.min) / (c.max - c.min)).coerceIn(0.0, 1.0).toFloat() else 0f
-    val redFrom = ((c.warnHigh - c.min) / (c.max - c.min)).toFloat()
+    val redFrom = ((s.boostLimitPsi - c.min) / (c.max - c.min)).toFloat()
     Canvas(modifier) {
         val stroke = min(size.width, size.height) * 0.11f
         val diameter = min(size.width, size.height) - stroke

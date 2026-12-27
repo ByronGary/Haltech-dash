@@ -51,7 +51,9 @@ private fun rememberSnapshot(alarm: FuelAlarm): State<Snapshot> {
                 values[Channel.FUEL_DIFF_PSI.ordinal],
                 values[Channel.BOOST_PSI.ordinal],
             )
-            value = Snapshot(values.copyOf(), fresh, DashRepository.status, alarmShowing, alarm.minPsi())
+            // Overboost cut follows the flex fuel sensor; with no reading, use the lowest cut.
+            val ethanol = if (fresh[Channel.ETHANOL.ordinal]) values[Channel.ETHANOL.ordinal] else Double.NaN
+            value = Snapshot(values.copyOf(), fresh, DashRepository.status, alarmShowing, alarm.minPsi(), Tune.overboostPsi(ethanol))
             delay(REFRESH_MS)
         }
     }
@@ -155,7 +157,7 @@ private fun MainLayout(s: Snapshot, u: Dp) {
             // The overboost cut the car is run up to, in the gap at the bottom of the arc.
             Row(Modifier.align(Alignment.BottomCenter), verticalAlignment = Alignment.Bottom) {
                 Label("TARGET ", u * 3.4f, color = Palette.Label, modifier = Modifier.padding(bottom = u * 0.7f))
-                Label(formatValue(Tune.OVERBOOST_PSI, 1), u * 6f)
+                Label(formatValue(s.boostLimitPsi, 1), u * 6f)
                 Label(" PSI", u * 3.4f, color = Palette.Label, modifier = Modifier.padding(bottom = u * 0.7f))
             }
         }
